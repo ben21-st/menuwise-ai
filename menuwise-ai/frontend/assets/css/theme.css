@@ -1,0 +1,61 @@
+/* ============================================
+   MENUWISE AI - THEME VARIABLES
+   ============================================ */
+
+:root {
+    /* Primary Colors */
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --primary-light: #60A5FA;
+    --primary-bg: #EFF6FF;
+
+    /* Backgrounds */
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F8FAFC;
+    --bg-sidebar: #1E293B;
+
+    /* Text Colors */
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-sidebar: #94A3B8;
+    --text-sidebar-hover: #FFFFFF;
+
+    /* Border & Shadow */
+    --border-color: #E2E8F0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+
+    /* Radius & Transition */
+    --radius: 12px;
+    --transition: all 0.3s ease;
+
+    /* Status Colors */
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #3B82F6;
+
+    /* Chart Grid */
+    --chart-grid: #E2E8F0;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+    --bg-primary: #0F172A;
+    --bg-secondary: #1E293B;
+    --bg-sidebar: #0F172A;
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-sidebar: #94A3B8;
+    --text-sidebar-hover: #FFFFFF;
+
+    --border-color: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.4);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.5);
+
+    --chart-grid: #334155;
+    --primary-bg: #1E293B;
+}

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>MenuWise AI - Digital Menu</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --primary-light: #60A5FA;
+            --primary-bg: #EFF6FF;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --border-color: #E2E8F0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 0 16px 80px 16px;
+            min-height: 100vh;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px 24px 30px 24px;
+            border-radius: 0 0 32px 32px;
+            margin: 0 -16px 20px -16px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .hero .restaurant-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.5px;
+        }
+
+        .hero p {
+            font-size: 15px;
+            opacity: 0.85;
+            margin-top: 8px;
+            position: relative;
+            z-index: 1;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Mood Selector */
+        .mood-selector {
+            background: var(--bg-primary);
+            padding: 20px 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            margin: -10px 0 20px 0;
+            position: relative;
+            z-index: 2;
+            border: 1px solid var(--border-color);
+        }
+
+        .mood-selector label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .mood-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .mood-btn {
+            flex: 1;
+            max-width: 120px;
+            padding: 12px 8px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+            touch-action: manipulation;
+        }
+
+        .mood-btn .emoji {
+            display: block;
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .mood-btn:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .mood-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+        }
+
+        /* Menu Section */
+        .menu-section .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .menu-section .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 16px 0;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .category-tabs::-webkit-scrollbar { display: none; }
+
+        .category-tab {
+            flex-shrink: 0;
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-primary);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            touch-action: manipulation;
+            color: var(--text-secondary);
+        }
+
+        .category-tab:hover {
+            border-color: var(--primary-light);
+        }
+        .category-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .menu-items-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .menu-item {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateX(4px);
+        }
+
+        .menu-item .item-image-placeholder {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: var(--primary-bg);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .menu-item .item-content { flex: 1; min-width: 0; }
+        .menu-item .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .menu-item .item-name { font-weight: 700; font-size: 16px; }
+        .menu-item .item-price { font-weight: 700; color: var(--primary); font-size: 17px; white-space: nowrap; }
+        .menu-item .item-description { font-size: 14px; color: var(--text-secondary); margin: 4px 0 8px 0; line-height: 1.4; }
+        
+        .menu-item .item-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .menu-item .item-meta .tag {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+        .menu-item .item-meta .tag.vegetarian { background: #D1FAE5; color: #065F46; }
+        .menu-item .item-meta .tag.gluten-free { background: #FEF3C7; color: #92400E; }
+        .menu-item .item-meta .tag.vegan { background: #D1FAE5; color: #065F46; }
+        .menu-item .item-meta .tag.spicy { background: #FEE2E2; color: #991B1B; }
+        .menu-item .item-meta .tag.signature { background: var(--primary-bg); color: var(--primary); }
+
+        .menu-item .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 16px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            touch-action: manipulation;
+            white-space: nowrap;
+            margin-top: 6px;
+        }
+
+        .menu-item .add-btn:hover { background: var(--primary-dark); transform: scale(1.02); }
+        .menu-item .add-btn:active { transform: scale(0.95); }
+        .menu-item .add-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .menu-item.unavailable { opacity: 0.5; }
+        .menu-item.unavailable .add-btn { background: #9CA3AF; cursor: not-allowed; }
+        .menu-item .badge-out {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--danger);
+            color: white;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Cart */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary);
+            padding: 12px 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .cart-bar.visible { display: flex; }
+        .cart-bar .cart-info { display: flex; align-items: center; gap: 12px; }
+        .cart-bar .cart-info .count {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .cart-bar .cart-info .total { font-weight: 700; font-size: 18px; color: var(--primary); }
+        .cart-bar .checkout-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 28px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .cart-bar .checkout-btn:hover { background: var(--primary-dark); transform: scale(1.02); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text-primary);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            transition: transform 0.4s ease;
+            font-weight: 500;
+            font-size: 14px;
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast.visible { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        @media (min-width: 600px) {
+            body { padding: 0 24px 80px 24px; }
+            .hero { margin: 0 -24px 20px -24px; padding: 60px 40px 40px 40px; border-radius: 0 0 48px 48px; }
+            .hero h1 { font-size: 36px; }
+            .hero p { font-size: 18px; max-width: 400px; }
+            .mood-selector { padding: 24px 20px; }
+            .menu-items-grid { grid-template-columns: 1fr 1fr; }
+            .menu-item .item-image-placeholder { width: 90px; height: 90px; font-size: 36px; }
+            .category-tabs { gap: 12px; }
+            .category-tab { padding: 10px 28px; font-size: 15px; }
+            .cart-bar { padding: 16px 40px; }
+        }
+
+        @media (min-width: 1024px) {
+            .menu-items-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .mood-buttons { gap: 16px; }
+            .mood-btn { max-width: 160px; padding: 16px 12px; font-size: 15px; }
+            .mood-btn .emoji { font-size: 36px; }
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            grid-column: 1/-1;
+        }
+        .loading-spinner i { font-size: 36px; margin-bottom: 12px; display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <header class="hero">
+        <div class="restaurant-badge"><i class="fas fa-star"></i> Farm to Table</div>
+        <h1 id="restaurantName">The Rustic Spoon</h1>
+        <p>Experience the true taste of local, seasonal ingredients</p>
+    </header>
+
+    <div class="mood-selector">
+        <label>😋 How are you feeling today?</label>
+        <div class="mood-buttons">
+            <button class="mood-btn" data-mood="adventurous">
+                <span class="emoji">🌍</span> Adventurous
+            </button>
+            <button class="mood-btn active" data-mood="comforting">
+                <span class="emoji">🥘</span> Comforting
+            </button>
+            <button class="mood-btn" data-mood="light">
+                <span class="emoji">🥗</span> Light
+            </button>
+        </div>
+    </div>
+
+    <section class="menu-section">
+        <h2 class="section-title">🍽️ Our Menu</h2>
+        <p class="section-subtitle">Hand-crafted dishes using seasonal ingredients</p>
+
+        <div class="category-tabs" id="categoryTabs">
+            <button class="category-tab active" data-category="all">All</button>
+            <button class="category-tab" data-category="appetizer">Appetizers</button>
+            <button class="category-tab" data-category="main">Mains</button>
+            <button class="category-tab" data-category="dessert">Desserts</button>
+            <button class="category-tab" data-category="drink">Drinks</button>
+        </div>
+
+        <div class="menu-items-grid" id="menuItemsGrid">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                Loading...
+            </div>
+        </div>
+    </section>
+
+    <div class="cart-bar" id="cartBar">
+        <div class="cart-info">
+            <span class="count" id="cartCount">0</span>
+            <span>items</span>
+            <span class="total" id="cartTotal">$0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn">
+            <i class="fas fa-credit-card"></i> Checkout
+        </button>
+    </div>
+
+    <script>
+        // ============================================
+        // CUSTOMER MENU - FAST AND RESPONSIVE
+        // ============================================
+        (function() {
+            'use strict';
+
+            // ============================================
+            // CONFIG
+            // ============================================
+            const API_BASE = window.location.origin.includes('localhost') 
+                ? 'http://localhost:8000' 
+                : 'https://api.menuwise.ai';
+
+            const RESTAURANT_NAME = 'The Rustic Spoon';
+
+            // ============================================
+            // DEFAULT DATA (Fallback)
+            // ============================================
+            const DEFAULT_MENU = [
+                { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', name: 'Wood-Fired Octopus', description: 'Heirloom tomatoes, smoked paprika aioli, crispy chickpeas', price: 18.50, category: 'appetizer', is_available: true, is_signature: true, dietary_tags: ['gluten-free'], prep_time_minutes: 20 },
+                { id: 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', name: 'Cast-Iron Ribeye', description: '30-day dry-aged, black truffle butter, rosemary roasted potatoes', price: 52.00, category: 'main', is_available: true, is_signature: true, dietary_tags: ['gluten-free', 'keto'], prep_time_minutes: 25 },
+                { id: 'c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', name: 'Wild Mushroom Risotto', description: 'Arborio rice, porcini, parmesan, truffle oil', price: 28.00, category: 'main', is_available: true, is_signature: false, dietary_tags: ['vegetarian', 'gluten-free'], prep_time_minutes: 30 },
+                { id: 'd0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', name: 'Molten Lava Cake', description: 'Dark chocolate, vanilla bean gelato, sea salt', price: 14.00, category: 'dessert', is_available: true, is_signature: false, dietary_tags: ['vegetarian'], prep_time_minutes: 15 },
+                { id: 'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15', name: 'Old Fashioned', description: 'Bourbon, bitters, orange peel, cherry', price: 16.00, category: 'drink', is_available: true, is_signature: false, dietary_tags: ['gluten-free'], prep_time_minutes: 5 }
+            ];
+
+            // ============================================
+            // STATE
+            // ============================================
+            let menuItems = [];
+            let filteredItems = [];
+            let cart = [];
+            let currentMood = 'comforting';
+            let currentCategory = 'all';
+            let isLoaded = false;
+
+            // ============================================
+            // DOM REFS
+            // ============================================
+            const grid = document.getElementById('menuItemsGrid');
+            const moodBtns = document.querySelectorAll('.mood-btn');
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            const cartBar = document.getElementById('cartBar');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const toast = document.getElementById('toast');
+
+            // ============================================
+            // TOAST
+            // ============================================
+            let toastTimeout;
+
+            function showToast(message, type = 'success') {
+                clearTimeout(toastTimeout);
+                toast.textContent = message;
+                toast.className = `toast ${type}`;
+                toast.classList.add('visible');
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('visible');
+                }, 3000);
+            }
+
+            // ============================================
+            // LOAD MENU
+            // ============================================
+            async function loadMenu() {
+                grid.innerHTML = `
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Loading...
+                    </div>
+                `;
+
+                try {
+                    // Try to fetch from API (public endpoint)
+                    const restaurantId = 'd290f1ee-6c54-4b01-90e6-d701748f0851'; // Default
+                    const response = await fetch(`${API_BASE}/api/menu/public/${restaurantId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && data.length > 0) {
+                            menuItems = data;
+                        } else {
+                            menuItems = DEFAULT_MENU;
+                        }
+                    } else {
+                        menuItems = DEFAULT_MENU;
+                    }
+                } catch (e) {
+                    console.log('Using default menu data');
+                    menuItems = DEFAULT_MENU;
+                }
+
+                // Simple AI reordering based on mood
+                applyMood(currentMood);
+                applyFilters();
+            }
+
+            function applyMood(mood) {
+                // Simple reordering (no API call)
+                if (mood === 'adventurous') {
+                    menuItems.sort((a, b) => (a.is_signature && !b.is_signature) ? -1 : 1);
+                } else if (mood === 'light') {
+                    menuItems.sort((a, b) => a.price - b.price);
+                } else {
+                    menuItems.sort((a, b) => a.name.localeCompare(b.name));
+                }
+            }
+
+            // ============================================
+            // APPLY FILTERS
+            // ============================================
+            function applyFilters() {
+                let filtered = [...menuItems];
+                if (currentCategory !== 'all') {
+                    filtered = filtered.filter(item => item.category === currentCategory);
+                }
+                filteredItems = filtered;
+                renderMenu(filtered);
+            }
+
+            // ============================================
+            // RENDER MENU
+            // ============================================
+            function renderMenu(items) {
+                if (!items || items.length === 0) {
+                    grid.innerHTML = `
+                        <div style="text-align:center;padding:40px;grid-column:1/-1;color:var(--text-secondary);">
+                            <i class="fas fa-utensils" style="font-size:48px;opacity:0.3;display:block;margin-bottom:12px;"></i>
+                            <p>No items in this category</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                items.forEach(item => {
+                    const available = item.is_available !== false;
+                    const inCart = cart.find(c => c.id === item.id);
+                    const tags = item.dietary_tags || [];
+                    
+                    html += `
+                        <div class="menu-item ${!available ? 'unavailable' : ''}" 
+                             style="${item.is_signature ? 'border-left-color: var(--primary);' : ''}"
+                             data-item-id="${item.id}">
+                            
+                            ${!available ? '<span class="badge-out">Out of Stock</span>' : ''}
+                            ${item.is_signature ? '<span style="position:absolute;top:12px;right:12px;background:var(--primary);color:white;padding:2px 12px;border-radius:12px;font-size:10px;font-weight:700;">⭐ Signature</span>' : ''}
+                            
+                            <div class="item-image-placeholder">
+                                ${item.category === 'appetizer' ? '🍤' : 
+                                  item.category === 'main' ? '🥩' : 
+                                  item.category === 'dessert' ? '🍰' : 
+                                  item.category === 'drink' ? '🍷' : '🍽️'}
+                            </div>
+                            
+                            <div class="item-content">
+                                <div class="item-header">
+                                    <span class="item-name">${escapeHTML(item.name)}</span>
+                                    <span class="item-price">$${Number(item.price).toFixed(2)}</span>
+                                </div>
+                                <div class="item-description">${escapeHTML(item.description || '')}</div>
+                                <div class="item-meta">
+                                    <span class="tag">${escapeHTML(item.category || 'main')}</span>
+                                    ${tags.map(t => `<span class="tag ${t.toLowerCase().replace('-', '')}">${escapeHTML(t)}</span>`).join('')}
+                                    <span class="tag">⏱️ ${item.prep_time_minutes || 15}m</span>
+                                </div>
+                                <button class="add-btn" 
+                                        data-item-id="${item.id}"
+                                        ${!available ? 'disabled' : ''}
+                                        onclick="window.addToCart('${item.id}')">
+                                    ${inCart ? `✅ Added (${inCart.qty})` : '🛒 Add to Order'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                grid.innerHTML = html;
+                isLoaded = true;
+            }
+
+            // ============================================
+            // ESCAPE HTML
+            // ============================================
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ============================================
+            // CART
+            // ============================================
+            window.addToCart = function(itemId) {
+                const item = menuItems.find(i => i.id === itemId);
+                if (!item) return;
+                if (!item.is_available) {
+                    showToast('Sorry, this item is out of stock.', 'error');
+                    return;
+                }
+
+                const existing = cart.find(c => c.id === itemId);
+                if (existing) {
+                    existing.qty += 1;
+                } else {
+                    cart.push({ ...item, qty: 1 });
+                }
+
+                updateCartUI();
+                showToast(`Added ${item.name}! 🍽️`, 'success');
+                applyFilters();
+            };
+
+            function updateCartUI() {
+                const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+                const totalPrice = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+                
+                cartCount.textContent = totalItems;
+                cartTotal.textContent = '$' + totalPrice.toFixed(2);
+                cartBar.classList.toggle('visible', totalItems > 0);
+            }
+
+            // ============================================
+            // CHECKOUT
+            // ============================================
+            checkoutBtn.addEventListener('click', () => {
+                if (cart.length === 0) {
+                    showToast('Your cart is empty!', 'error');
+                    return;
+                }
+
+                const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+                const items = cart.map(i => `${i.name} x${i.qty}`).join(', ');
+                
+                showToast(`Order placed! Total: $${total.toFixed(2)}. Items: ${items}`, 'success');
+                
+                cart = [];
+                updateCartUI();
+                applyFilters();
+            });
+
+            // ============================================
+            // MOOD SELECTOR
+            // ============================================
+            moodBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    moodBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const newMood = btn.dataset.mood;
+                    if (newMood !== currentMood) {
+                        currentMood = newMood;
+                        applyMood(currentMood);
+                        applyFilters();
+                        showToast(`Showing ${newMood} recommendations! 🎯`, 'success');
+                    }
+                });
+            });
+
+            // ============================================
+            // CATEGORY FILTERS
+            // ============================================
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentCategory = tab.dataset.category;
+                    applyFilters();
+                });
+            });
+
+            // ============================================
+            // KEYBOARD SHORTCUTS
+            // ============================================
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && cart.length > 0) {
+                    cart = [];
+                    updateCartUI();
+                    applyFilters();
+                    showToast('Cart cleared', 'success');
+                }
+            });
+
+            // ============================================
+            // EXPOSE
+            // ============================================
+            window.addToCart = window.addToCart;
+
+            // ============================================
+            // INIT
+            // ============================================
+            document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('restaurantName').textContent = RESTAURANT_NAME;
+                loadMenu();
+                updateCartUI();
+                console.log('🍽️ Customer menu loaded!');
+            });
+
+        })();
+    </script>
+
+</body>
+</html>

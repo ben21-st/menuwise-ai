@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # POSTGRES DATABASE
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: menuwise-postgres
+    environment:
+      POSTGRES_DB: menuwise
+      POSTGRES_USER: menuwise_user
+      POSTGRES_PASSWORD: menuwise_password
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - menuwise-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U menuwise_user -d menuwise"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ============================================
+  # REDIS (Rate Limiting & Caching)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: menuwise-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - menuwise-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ============================================
+  # BACKEND API
+  # ============================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: menuwise-backend
+    environment:
+      DATABASE_URL: postgresql://menuwise_user:menuwise_password@postgres:5432/menuwise
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: production
+      COOKIE_SECURE: "true"
+      COOKIE_DOMAIN: .yourdomain.com
+      CORS_ORIGINS: '["https://yourdomain.com", "https://admin.yourdomain.com"]'
+      FRONTEND_URL: https://yourdomain.com
+      ADMIN_URL: https://admin.yourdomain.com
+      EMBED_URL: https://yourdomain.com/embed
+      # These should be set in .env or passed via docker-compose environment
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      CHAPA_SECRET_KEY: ${CHAPA_SECRET_KEY}
+      CHAPA_PUBLIC_KEY: ${CHAPA_PUBLIC_KEY}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - menuwise-network
+    restart: unless-stopped
+
+  # ============================================
+  # FRONTEND (NGINX)
+  # ============================================
+  frontend:
+    image: nginx:alpine
+    container_name: menuwise-frontend
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - menuwise-network
+    restart: unless-stopped
+
+# ============================================
+# VOLUMES
+# ============================================
+volumes:
+  postgres_data:
+
+# ============================================
+# NETWORKS
+# ============================================
+networks:
+  menuwise-network:
+    driver: bridge
